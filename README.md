@@ -4,6 +4,8 @@
 
 **▶ Use it now: https://yusshhii22.github.io/fityear/**
 
+Landing page and waitlist: https://yusshhii22.github.io/fityear/welcome/
+
 ## Install on your phone
 
 1. Open the link above in Chrome (Android) or Safari (iPhone)

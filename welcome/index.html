@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitYear — One year. One plan. Built for how India eats.</title>
+  <meta name="description" content="A 52-week fitness journey with Indian diet and protein plans, supplement timing and video tutorials. Runs in your browser." />
+  <meta name="theme-color" content="#F5F6F1" />
+  <meta property="og:title" content="FitYear — One year. One plan. Built for how India eats." />
+  <meta property="og:description" content="A 52-week fitness journey with Indian diet and protein plans, supplement timing and video tutorials." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&amp;family=Hanken+Grotesk:wght@400;500;600&amp;display=swap" />
+  <style>
+    /* FitYear landing page. Self-contained: shares nothing with the app's
+       styles.css, so the app and its service worker are untouched. */
+    :root {
+      --ink: #13221C;
+      --ground: #F5F6F1;
+      --green: #1F5E46;
+      --accent: #E0A030;
+      --body: #3F4F47;
+      --muted: #4A5A52;
+      --line: #C9D3CC;
+      --display: Archivo, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body {
+      margin: 0; background: var(--ground); color: var(--ink);
+      font-family: "Hanken Grotesk", system-ui, sans-serif; font-size: 17px; line-height: 1.55;
+      -webkit-text-size-adjust: 100%;
+    }
+    a { color: var(--green); }
+    a:hover { color: var(--ink); }
+    input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    h1, h2, h3 { font-family: var(--display); }
+    h2 { font-weight: 700; font-size: clamp(32px, 4vw, 48px); line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
+
+    /* Header */
+    .top { padding-top: 24px; padding-bottom: 24px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+    .logo { font-family: var(--display); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+    .top nav { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; font-weight: 500; font-size: 15px; }
+    .top nav a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+    .pill { background: var(--ink); color: var(--ground) !important; padding: 0 18px; border-radius: 999px; }
+    .pill:hover { background: var(--green); }
+
+    /* Hero */
+    .hero { padding-top: 72px; padding-bottom: 56px; }
+    .hero h1 { font-weight: 800; font-size: clamp(44px, 7vw, 88px); line-height: 0.98; letter-spacing: -0.035em; margin: 0; max-width: 14ch; }
+    .lede { font-size: 20px; color: var(--body); max-width: 56ch; margin: 28px 0 0; }
+    .note { margin: 14px 0 0; font-size: 15px; color: var(--muted); }
+    .try { margin: 10px 0 0; font-size: 16px; font-weight: 600; }
+
+    /* Waitlist form (used twice) */
+    .join { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; max-width: 560px; }
+    .join input {
+      flex: 1 1 260px; min-height: 52px; padding: 0 18px; border: 1.5px solid var(--ink); border-radius: 999px;
+      font: inherit; background: #FFFFFF; color: var(--ink);
+    }
+    .btn {
+      min-height: 54px; padding: 0 26px; border: 0; border-radius: 999px; background: var(--green); color: #FFFFFF;
+      font: 600 17px "Hanken Grotesk", sans-serif; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; text-decoration: none;
+    }
+    .btn:hover { background: var(--ink); color: #FFFFFF; }
+    .btn[disabled] { opacity: 0.6; cursor: progress; }
+    .msg { margin: 14px 0 0; font-weight: 600; color: var(--green); min-height: 0; }
+    .msg.err { color: #A3341F; }
+    .msg:empty { display: none; }
+
+    /* 52-week strip: 26 columns on wide screens, one 13-week phase per row on phones */
+    .journey { margin: 64px 0 0; }
+    .weeks { display: grid; grid-template-columns: repeat(26, minmax(0, 1fr)); gap: 5px; }
+    .weeks span { aspect-ratio: 1 / 1; border-radius: 4px; }
+    .weeks .p1 { background: #C9D8CF; } .weeks .p2 { background: #8FB5A1; }
+    .weeks .p3 { background: var(--green); } .weeks .p4 { background: var(--accent); }
+    .phases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 14px; font-size: 14px; color: var(--body); }
+    .phases strong { color: var(--ink); }
+
+    /* Problem */
+    .dark { background: var(--ink); color: var(--ground); }
+    .dark .wrap { padding-top: 88px; padding-bottom: 88px; }
+    .dark h2 { max-width: 20ch; }
+    .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; margin-top: 48px; }
+    .grid3 h3 { font-size: 21px; margin: 0 0 8px; color: var(--accent); }
+    .grid3 p { margin: 0; color: #D3DCD6; }
+
+    /* How it works */
+    .how { padding-top: 96px; padding-bottom: 96px; }
+    .steps { list-style: none; padding: 0; margin: 48px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 32px; }
+    .steps li { border-top: 2px solid var(--ink); padding-top: 18px; }
+    .steps .n { font-family: var(--display); font-weight: 800; font-size: 40px; color: var(--green); line-height: 1.2; }
+    .steps h3 { font-size: 20px; margin: 6px 0; }
+    .steps p { margin: 0; color: var(--body); }
+
+    /* Plans */
+    .plans { padding-bottom: 96px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 24px; margin-top: 48px; }
+    .card { background: #FFFFFF; border: 1.5px solid var(--line); border-radius: 20px; padding: 32px; display: flex; flex-direction: column; }
+    .card.pro { background: var(--ink); color: var(--ground); border-color: var(--ink); }
+    .card h3 { font-size: 22px; margin: 0; }
+    .price { font-family: var(--display); font-weight: 800; font-size: 44px; margin: 12px 0 4px; line-height: 1.1; }
+    .price small { font-size: 18px; font-weight: 500; }
+    .card .sub { margin: 0 0 20px; color: var(--muted); font-size: 15px; }
+    .card.pro .sub { color: #C3CEC7; }
+    .card ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+    .card .btn { margin-top: 28px; align-self: flex-start; }
+    .card.pro .btn { background: var(--accent); color: var(--ink); }
+    .card.pro .btn:hover { background: #FFFFFF; }
+
+    /* Coaching */
+    .coach { background: var(--accent); }
+    .coach .wrap { padding-top: 88px; padding-bottom: 88px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-end; justify-content: space-between; }
+    .coach .copy { flex: 1 1 520px; }
+    .coach h2 { font-weight: 800; font-size: clamp(32px, 4.5vw, 56px); line-height: 1.02; letter-spacing: -0.03em; max-width: 16ch; }
+    .coach p { font-size: 19px; margin: 20px 0 0; max-width: 52ch; }
+    .coach .side { flex: 0 1 320px; display: flex; flex-direction: column; gap: 14px; }
+    .coach .price { font-size: 32px; margin: 0; }
+    .coach .price small { font-size: 17px; }
+    .coach .btn { background: var(--ink); color: var(--ground); }
+    .coach .btn:hover { background: var(--green); }
+
+    /* For Work */
+    .work { padding-top: 48px; padding-bottom: 48px; display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; border-bottom: 1.5px solid var(--line); }
+    .work p { margin: 0; font-size: 18px; }
+    .work a { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+
+    /* Waitlist */
+    .waitlist { padding-top: 96px; padding-bottom: 72px; scroll-margin-top: 16px; }
+    .waitlist h2 { font-weight: 800; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.03em; max-width: 16ch; }
+    .waitlist > p { font-size: 19px; color: var(--body); margin: 20px 0 0; max-width: 52ch; }
+
+    footer { padding-top: 24px; padding-bottom: 48px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: var(--muted); }
+    footer strong { font-family: var(--display); color: var(--ink); }
+
+    @media (max-width: 600px) {
+      .hero { padding-top: 40px; }
+      .weeks { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
+      .phases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .join .btn { flex: 1 1 100%; }
+      .dark .wrap, .coach .wrap { padding-top: 64px; padding-bottom: 64px; }
+      .how, .waitlist { padding-top: 72px; }
+      .card { padding: 24px; }
+      .card .price { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="wrap top">
+    <a class="logo" href="./">FitYear</a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#plans">Plans</a>
+      <a href="#coaching">Coaching</a>
+      <a href="../">Open the app</a>
+      <a class="pill" href="#waitlist">Join waitlist</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <h1>One year. One plan. Built for how India eats.</h1>
+      <p class="lede">A 52-week fitness journey with Indian diet and protein plans, supplement timing and video tutorials. Runs in your browser — nothing to install.</p>
+      <form class="join" data-waitlist="hero" novalidate>
+        <label for="hero-email" class="sr-only">Email address</label>
+        <input id="hero-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required />
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="msg" role="status" aria-live="polite"></p>
+      <p class="note">Free during early access.</p>
+      <p class="try"><a href="../">Or start the free app now →</a></p>
+
+      <figure class="journey" aria-label="The 52-week FitYear journey, in four phases">
+        <div class="weeks" id="weeks" aria-hidden="true"></div>
+        <figcaption class="phases">
+          <span><strong>Foundation</strong><br />Weeks 1–13</span>
+          <span><strong>Build</strong><br />Weeks 14–26</span>
+          <span><strong>Strength</strong><br />Weeks 27–39</span>
+          <span><strong>Peak</strong><br />Weeks 40–52</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="dark">
+      <div class="wrap">
+        <h2>Most fitness plans weren’t written for you.</h2>
+        <div class="grid3">
+          <div><h3>Wrong plate</h3><p>Diet plans built on chicken and broccoli, not dal, roti, paneer and poha.</p></div>
+          <div><h3>Too short</h3><p>30-day challenges end before the habit starts. Results take a year.</p></div>
+          <div><h3>Noisy advice</h3><p>Protein and supplement guidance from reels, with no timing or context.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="wrap how">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><div class="n">1</div><h3>Set your baseline</h3><p>Goal, schedule and diet — veg, eggetarian or non-veg.</p></li>
+        <li><div class="n">2</div><h3>Follow your week</h3><p>Workouts and meals planned seven days at a time, with video tutorials.</p></li>
+        <li><div class="n">3</div><h3>Hit your protein</h3><p>Indian meal swaps that close the gap, plus when to take supplements.</p></li>
+        <li><div class="n">4</div><h3>Progress by phase</h3><p>Four 13-week phases. Your plan steps up as you do.</p></li>
+      </ol>
+    </section>
+
+    <section id="plans" class="wrap plans">
+      <h2>Start free. Upgrade when it’s working.</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Free</h3>
+          <div class="price">₹0</div>
+          <p class="sub">Everything you need to start.</p>
+          <ul>
+            <li>Full 52-week training plan</li>
+            <li>Indian diet templates</li>
+            <li>Exercise video tutorials</li>
+            <li>Weekly check-in</li>
+          </ul>
+          <a class="btn" href="../">Open the free app</a>
+        </div>
+        <div class="card pro">
+          <h3>Pro</h3>
+          <!-- PRICE PLACEHOLDER: replace [PRICE] with the monthly Pro price -->
+          <div class="price">₹[PRICE]<small>/month</small></div>
+          <p class="sub">For people who want results faster.</p>
+          <ul>
+            <li>Personalised protein plan</li>
+            <li>Supplement timing guidance</li>
+            <li>Plan adjusts to your progress</li>
+            <li>Progress tracking and insights</li>
+            <li>Priority support</li>
+          </ul>
+          <a class="btn" href="#waitlist">Join the waitlist</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="coaching" class="coach">
+      <div class="wrap">
+        <div class="copy">
+          <h2>Want a coach in your corner?</h2>
+          <p>FitYear Coaching pairs the app with a 1:1 coach: a custom programme, weekly form and progress reviews, and direct chat access. Limited seats, by application.</p>
+        </div>
+        <div class="side">
+          <!-- PRICE PLACEHOLDER: replace [PRICE] with the 12-week coaching price -->
+          <div class="price">₹[PRICE]<small> / 12 weeks</small></div>
+          <a class="btn" href="#waitlist">Apply for coaching</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap work">
+      <p><strong>FitYear for Work.</strong> Structured wellness programmes for HR teams.</p>
+      <a href="#waitlist">Talk to us</a>
+    </section>
+
+    <section id="waitlist" class="wrap waitlist">
+      <h2>Get early access. Start your year.</h2>
+      <p>We’re opening FitYear to a small founding group first. Founding members keep free access to every early feature.</p>
+      <form class="join" data-waitlist="footer" novalidate>
+        <label for="cta-email" class="sr-only">Email address</label>
+        <input id="cta-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required />
+        <button class="btn" type="submit">Join the waitlist</button>
+      </form>
+      <p class="msg" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span><strong>FitYear</strong>, made in India</span>
+    <span>Not medical advice. Consult a doctor before starting a new programme.</span>
+  </footer>
+
+  <script>
+    // ---- Waitlist setup ------------------------------------------------
+    // Paste a form endpoint here to start collecting sign-ups, e.g. a
+    // Formspree form URL like "https://formspree.io/f/abcdwxyz".
+    // The form POSTs JSON { email, source } and expects a 2xx response.
+    // While this is empty, nothing is stored and visitors are told so
+    // honestly and pointed to the free app instead.
+    const WAITLIST_ENDPOINT = "";
+    // --------------------------------------------------------------------
+
+    // 52-week strip, coloured by phase.
+    const weeks = document.getElementById("weeks");
+    for (let i = 0; i < 52; i++) {
+      const s = document.createElement("span");
+      s.className = "p" + (Math.floor(i / 13) + 1);
+      weeks.appendChild(s);
+    }
+
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    document.querySelectorAll("form[data-waitlist]").forEach((form) => {
+      const input = form.querySelector("input");
+      const btn = form.querySelector("button");
+      const msg = form.nextElementSibling;
+      const say = (text, isErr) => { msg.textContent = text; msg.classList.toggle("err", !!isErr); };
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = input.value.trim();
+        if (!EMAIL_RE.test(email)) { say("Please enter a valid email address.", true); input.focus(); return; }
+
+        if (!WAITLIST_ENDPOINT) {
+          say("The waitlist opens soon. Until then, the free app is ready for you →", false);
+          const a = document.createElement("a");
+          a.href = "../"; a.textContent = " Open FitYear";
+          msg.appendChild(a);
+          return;
+        }
+
+        btn.disabled = true;
+        try {
+          const res = await fetch(WAITLIST_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ email, source: form.dataset.waitlist }),
+          });
+          if (!res.ok) throw new Error(res.status);
+          form.reset();
+          say("You’re on the list. We’ll email you when early access opens.", false);
+        } catch {
+          say("That didn’t go through. Please try again in a moment.", true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
