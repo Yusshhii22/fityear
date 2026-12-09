@@ -1,8 +1,8 @@
 ﻿// FitYear service worker — network-first for the app shell so deploys show up
 // immediately, cache fallback so the app still works fully offline.
-const CACHE = "fityear-v19";
+const CACHE = "fityear-v20";
 const ASSETS = [
-  "./", "index.html", "styles.css", "data.js", "tutorials.js", "planner.js", "app.js",
+  "./", "index.html", "styles.css", "data.js", "tutorials.js", "planner.js", "quickplan-data.js", "checkin.js", "app.js",
   "manifest.json", "icon.svg", "icon-192.png", "icon-512.png", "fonts/manrope.woff2",
 ];
 // Tutorial photos in media/ are cached on first view by the fetch handler below.

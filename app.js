@@ -47,6 +47,12 @@ function xpStats() {
   return { done, lifts, weighIns, xp, level, levelName: LEVELS[level], toNext: Math.min(1, (xp % XP_PER_LEVEL) / XP_PER_LEVEL) };
 }
 
+// The headline streak: daily check-ins once started, otherwise completed days.
+function headlineStreak() {
+  const ci = ciStreak();
+  return ci.total > 0 ? ci.current : streaks().current;
+}
+
 function streaks() {
   const checked = (w, d) => !!state.progress.completed[`w${w}d${d}`];
   let current = 0, max = 0, run = 0, lastIdx = -1;
@@ -71,11 +77,13 @@ const BADGES = [
   { icon: "⚖️", name: "Data Driven", desc: "Do 4 weekly check-ins", test: (s) => s.weighIns >= 4 },
   { icon: "💪", name: "Half Century", desc: "Complete 50 days", test: (s) => s.done >= 50 },
   { icon: "🏆", name: "Century Club", desc: "Complete 100 days", test: (s) => s.done >= 100 },
+  // Daily check-in streak milestones (see checkin.js)
+  ...CI_MILESTONES.map((m) => ({ icon: "🏅", name: `${m}-day check-in`, desc: `Check in ${m} days in a row`, test: (s) => s.ciBest >= m })),
 ];
 
 function badgeState() {
   const x = xpStats();
-  const s = { ...x, maxStreak: streaks().max };
+  const s = { ...x, maxStreak: streaks().max, ciBest: ciStreak().best };
   return BADGES.map((b) => ({ ...b, unlocked: b.test(s) }));
 }
 
@@ -670,8 +678,9 @@ function renderToday() {
   const trainer = p.role === "trainer";
 
   // Streak read as five flames — lit up to the current run, capped at 5.
+  const hs = headlineStreak();
   const flames = Array.from({ length: 5 }, (_, i) =>
-    `<span class="fy-flame ${i < Math.min(st.current, 5) ? "lit" : ""}">🔥</span>`).join("");
+    `<span class="fy-flame ${i < Math.min(hs, 5) ? "lit" : ""}">🔥</span>`).join("");
 
   $view().innerHTML = `
     <div class="today-hero">
@@ -686,7 +695,7 @@ function renderToday() {
         <div class="th-right">
           <div class="fy-streak">
             <div class="fy-flames">${flames}</div>
-            <div class="fy-streak-lbl">${st.current}-day streak</div>
+            <div class="fy-streak-lbl">${hs}-day streak</div>
           </div>
           <button class="iconbtn helpbtn" title="How to use FitYear">?</button>
         </div>
@@ -706,6 +715,8 @@ function renderToday() {
       </div>
     </div>
 
+    ${ciCardHtml()}
+
     <div class="card day-focus">
       <div class="df-head">
         <h2>${day.isTraining ? `🏋️ ${day.workout.label}` : "🌿 Rest & Recovery"}</h2>
@@ -719,7 +730,7 @@ function renderToday() {
         ? "Undo — not done yet"
         : `Mark Day ${t.dayNum} complete (+25 XP)`}</button>
       <div class="fy-hint muted small">${done
-        ? `Streak is now ${st.current} ${st.current === 1 ? "day" : "days"}. Rest well.`
+        ? "Day complete. Rest well."
         : prog && prog.logged >= prog.target
           ? "Every set is in — claim the day."
           : "Log your top sets as you go; they set next week's targets."}</div>
@@ -735,6 +746,7 @@ function renderToday() {
   });
   wireLiftLogs(renderToday);
   wireSupps();
+  ciWire(renderToday);
 }
 
 /* ---- Supplements (daily checklist) ---- */
@@ -802,6 +814,7 @@ function renderPlan() {
     </div>`;
 
   const pages = {
+    my: () => qpPageHtml(),
     week: () => `
       <div class="phase-banner">
         <span class="name">Week ${week} · ${ph.name}</span> — ${ph.intensity}
@@ -842,7 +855,7 @@ function renderPlan() {
       <button class="iconbtn helpbtn" title="How to use FitYear">?</button>
     </div>
     <div class="subnav">
-      ${[["week", "🏋️ Week"], ["grocery", "🛒 Grocery"], ["supps", "💊 Supplements"], ["year", "🗺️ Year"]]
+      ${[["my", "🍛 My week"], ["week", "🏋️ Week"], ["grocery", "🛒 Grocery"], ["supps", "💊 Supplements"], ["year", "🗺️ Year"]]
         .map(([id, label]) => `<button class="${page === id ? "active" : ""}" data-page="${id}">${label}</button>`).join("")}
     </div>
     <div id="planPage">${pages[page]()}</div>`;
@@ -941,6 +954,7 @@ function renderPlan() {
   }
 
   if (page === "grocery") wireGrocery(week, targets);
+  if (page === "my") qpWirePage(renderPlan);
 }
 
 /* ---- Supplement guide (Plan → Supplements) ---- */
@@ -1053,8 +1067,9 @@ function renderProgress() {
   if (!state.ui.chartEx || !liftExercises.includes(state.ui.chartEx)) state.ui.chartEx = liftExercises[0] || null;
 
   // Streak read as five flames — mirrors the Today screen, capped at 5.
+  const hs = headlineStreak();
   const flames = Array.from({ length: 5 }, (_, i) =>
-    `<span class="fy-flame ${i < Math.min(st.current, 5) ? "lit" : ""}">🔥</span>`).join("");
+    `<span class="fy-flame ${i < Math.min(hs, 5) ? "lit" : ""}">🔥</span>`).join("");
 
   $view().innerHTML = `
     <div class="pagehead">
@@ -1074,7 +1089,7 @@ function renderProgress() {
         </div>
         <div class="fy-streak">
           <div class="fy-flames">${flames}</div>
-          <div class="fy-streak-lbl">${st.current}-day streak</div>
+          <div class="fy-streak-lbl">${hs}-day streak</div>
         </div>
       </div>
       <div class="xpbar big"><div style="width:${x.toNext * 100}%"></div></div>
@@ -1124,7 +1139,7 @@ function renderProgress() {
         <button class="btn secondary" id="resetBtn">Edit profile</button>
         <input type="file" id="importFile" accept=".json,application/json" hidden />
       </div>
-      <div class="muted small mt">Backups contain your profile, completed days, weigh-ins and logged lifts — use them to move to a new phone.</div>
+      <div class="muted small mt">Backups contain your profile, completed days, daily check-ins, your personal plan, weigh-ins and logged lifts — use them to move to a new phone.</div>
     </div>
     <footer class="note muted small">This plan is a general guideline, not medical advice — check with a doctor before starting if you have health conditions.</footer>`;
 
@@ -1151,8 +1166,8 @@ function renderProgress() {
 
   document.getElementById("exportBtn").addEventListener("click", () => {
     const data = {
-      app: "FitYear", version: 2, exportedAt: new Date().toISOString(),
-      profile: state.profile, progress: state.progress,
+      app: "FitYear", version: 3, exportedAt: new Date().toISOString(),
+      profile: state.profile, progress: state.progress, checkin: FYStore.dump(),
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -1178,6 +1193,7 @@ function renderProgress() {
         state.progress = data.progress;
         save(STORE.profile, state.profile);
         save(STORE.progress, state.progress);
+        if (data.checkin) FYStore.restore(data.checkin);
         render();
       } catch (err) {
         alert("Could not restore backup: " + err.message);
@@ -1327,6 +1343,7 @@ function printGrocery(week, targets) {
 /* ================= First-run tour & help ================= */
 
 const TOUR = [
+  { sel: ".ci-card", title: "Daily check-in", text: "Two taps a day: did you work out, and did you hit your protein? Any check-in keeps your streak, and one missed day a week is forgiven." },
   { sel: ".th-top", title: "Your daily HQ", text: "Day counter, streak 🔥 and XP level. Show up daily and mark days complete to keep the flame lit." },
   { sel: ".day-focus", title: "Today's session", text: "Your workout (or recovery plan) for today. Tap any exercise name for a 📖 step-by-step tutorial with demo photos." },
   { sel: ".liftlog", title: "Log your top set", text: "Type weight × reps — or tap 🎤 and just say “45 kg, 10 reps”. Logged sets build your strength charts." },
@@ -1397,6 +1414,8 @@ function showTourStep() {
 }
 
 const HELP_SECTIONS = [
+  ["✅", "Daily check-in", "Two taps on Today: workout (done, rest or skipped) and protein (hit, close or missed). Any check-in keeps the streak; one missed day a week is forgiven, and yesterday can be logged until 12 noon."],
+  ["🍛", "My week", "Plan → My week: 5 questions build a 7-day Indian diet and workout week for your budget. Swap any meal, regenerate the week, or edit your answers."],
   ["☀️", "Today", "Your workout, meals and supplement checklist for the current day. Mark the day complete for +25 XP."],
   ["📖", "Exercise how-tos", "Tap any exercise name anywhere in the app for step-by-step instructions with demo photos and video links."],
   ["🎤", "Voice logging", "Next to each exercise, tap 🎤 and say your top set — “45 kg, 10 reps”. Or just type it in."],
@@ -1404,7 +1423,7 @@ const HELP_SECTIONS = [
   ["🛒", "Grocery", "A checkable shopping list covering every meal of the selected week — printable too."],
   ["💊", "Supplements", "Your personalized stack with doses and best timing lives in Plan → Supplements; tick them off daily on Today."],
   ["⚖️", "Weekly check-in", "Log your weight once a week in Progress. The coach compares your trend to the healthy rate and auto-adjusts your calories."],
-  ["🏅", "XP, streaks & badges", "Completed days, logged sets and check-ins earn XP. Keep the daily 🔥 streak alive and unlock all 8 badges."],
+  ["🏅", "XP, streaks & badges", "Completed days, logged sets and check-ins earn XP. Keep the daily 🔥 streak alive and unlock every badge."],
   ["💾", "Backup & privacy", "Everything stays on your device. Use Backup/Restore in Progress to move your data to a new phone."],
 ];
 
