@@ -12,6 +12,8 @@
 
 ## Features
 
+- **Two-tap daily check-in** — log workout (done / rest / skipped) and protein (hit / close / missed); streak with one forgiven miss a week, yesterday loggable until noon, milestone badges at 7, 21, 30, 100 and 365 days
+- **Personal Indian week from 5 questions** — goal, weight, veg / egg / non-veg, daily food budget, gym or home → 7 days of meals (with swap and regenerate) and a 4-session workout week
 - **Step-by-step onboarding** — a one-question-per-screen wizard that ends with a personalized plan preview
 - **Trainer or self-guided** — trainers set up the plan for a client (all questions ask about the client) and can reorder days & exercises and edit sets/reps/rest per week; everyone else gets plain-English coaching
 - **52-week periodized program** — Foundation → Build → Strength → Peak phases with deload weeks, matched to your training style (bodyweight / home / gym / calisthenics / CrossFit-style / yoga & pilates) and 2–6 training days per week

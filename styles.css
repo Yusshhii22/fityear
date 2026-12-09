@@ -687,3 +687,69 @@ input.exedit { width: 58px; padding: 4px 6px; font-size: max(16px, 0.75rem); }
    size the flames up a touch to balance the level badge. */
 .levelcard .fy-streak { margin-left: auto; }
 .levelcard .fy-flames { font-size: 15px; }
+
+/* ===== Daily check-in card (checkin.js) ===== */
+.ci-card { border-color: rgba(61, 220, 132, 0.28); }
+.ci-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ci-empty h2 { margin-top: 2px; }
+.ci-q { margin-top: 12px; }
+.ci-qlabel { font-weight: 700; font-size: 0.9375rem; margin-bottom: 6px; }
+.ci-opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ci-opt {
+  min-height: 44px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 0.875rem;
+  background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+.ci-opt:active { transform: scale(0.96); }
+.ci-opt.on { border-color: var(--green); background: var(--green-soft); box-shadow: 0 0 12px rgba(61, 220, 132, 0.25); }
+.ci-for { margin-top: 8px; color: var(--amber); }
+.ci-logged { margin-top: 8px; padding: 12px 14px; border-radius: 14px; background: var(--green-soft); border: 1px solid rgba(61, 220, 132, 0.35); }
+.ci-logged.flip { animation: ciFlip 0.5s ease both; }
+.ci-logged-top { font-weight: 800; font-size: 1.0625rem; color: var(--green); display: flex; align-items: center; gap: 8px; }
+.ci-tick { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--green); color: #04210f; font-size: 0.875rem; }
+.ci-next { margin-top: 6px; color: var(--text); }
+.ci-stats { display: flex; gap: 10px; margin-top: 14px; }
+.ci-stats > div { flex: 1; display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.ci-num { font-size: 1.375rem; font-weight: 800; line-height: 1.2; }
+.ci-streak.pop .ci-num { animation: ciPop 0.6s ease both; color: var(--gold); }
+.ci-dots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; text-align: center; }
+.ci-dot-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.ci-dot { display: inline-block; width: 16px; height: 16px; border-radius: 99px; border: 2px solid var(--line); background: transparent; vertical-align: middle; }
+.ci-dot.logged { background: var(--green); border-color: var(--green); }
+.ci-dot.frozen { background: #6f7b98; border-color: #6f7b98; }
+.ci-dot.missed { border-color: #ff5470; }
+.ci-dot.pending { border-color: var(--accent); }
+.ci-dot.future, .ci-dot.none { opacity: 0.45; }
+.ci-dot-lbl { font-size: 0.6875rem; color: var(--muted); font-weight: 700; }
+.ci-legend { margin-top: 6px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ci-legend .ci-dot { width: 10px; height: 10px; border-width: 2px; margin-left: 6px; }
+.ci-scores { margin-top: 10px; }
+.ci-reset { margin-top: 8px; color: var(--amber); font-weight: 700; }
+.ci-badges { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ci-badge { padding: 3px 8px; border-radius: 99px; border: 1px solid var(--line); opacity: 0.45; font-weight: 700; }
+.ci-badge.on { opacity: 1; border-color: rgba(245, 185, 66, 0.55); background: var(--gold-soft); }
+.ci-weigh { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ci-install { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); line-height: 1.45; }
+.linkbtn { background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; padding: 0 4px; font-size: inherit; text-decoration: underline; }
+@keyframes ciFlip { from { transform: rotateX(80deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes ciPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+/* ===== Plan → My week (5-question personal plan) ===== */
+.qp-wiz .wiz-top { margin-bottom: 14px; }
+.qp-wiz-body h2 { margin-bottom: 4px; }
+.qp-wiz-body .sub { margin-bottom: 14px; }
+.qp-wiz-body .navrow { margin-top: 16px; }
+.qp-weight input { font-size: max(16px, 1.125rem); }
+.qp-err { color: #ff5470; margin-top: 6px; min-height: 1em; }
+.qp-targets { font-size: 1.0625rem; margin-top: 2px; }
+.qp-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.qp-daytabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.qp-daytabs button { min-height: 40px; border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 0.8125rem; border-radius: 10px; cursor: pointer; padding: 0; }
+.qp-daytabs button.is-today { color: var(--green); }
+.qp-daytabs button.active { background: var(--accent-soft); color: var(--text); box-shadow: inset 0 0 0 1px rgba(124, 140, 255, 0.35); }
+.card .df-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
+.qp-total .fy-bar { margin: 6px 0 0; }
+.qp-meal { display: flex; align-items: center; gap: 10px; }
+.qp-meal-main { flex: 1; min-width: 0; }
+.qp-meal .btn.tiny.ghost { margin-top: 0; flex: none; padding: 6px 10px; }
+.qp-meal.topup { border-style: dashed; border-color: rgba(61, 220, 132, 0.45); }
