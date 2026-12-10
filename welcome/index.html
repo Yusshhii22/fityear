@@ -140,6 +140,28 @@
     footer { padding-top: 24px; padding-bottom: 48px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; font-size: 14px; color: var(--muted); }
     footer strong { font-family: var(--display); color: var(--ink); }
 
+    /* Language picker */
+    .lang { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink); }
+    .lang select {
+      appearance: none; -webkit-appearance: none; font: inherit; color: var(--ink); background: transparent;
+      border: 1px solid var(--line); border-radius: 999px; min-height: 44px; padding: 0 30px 0 12px; cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%; background-size: 5px 5px; background-repeat: no-repeat;
+    }
+    .lang select:hover { border-color: var(--green); }
+    .lang select:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+    /* Indian scripts: system fonts first, then Noto (loaded on demand),
+       and no tight Latin letter-spacing or line-height on headings. */
+    html:not([lang="en"]) body { font-family: "Hanken Grotesk", var(--script), system-ui, sans-serif; }
+    html:not([lang="en"]) h1, html:not([lang="en"]) h2, html:not([lang="en"]) h3,
+    html:not([lang="en"]) .logo, html:not([lang="en"]) .price, html:not([lang="en"]) footer strong {
+      font-family: Archivo, var(--script), system-ui, sans-serif; letter-spacing: 0;
+    }
+    html:not([lang="en"]) h2 { line-height: 1.25; }
+    html:not([lang="en"]) .hero h1 { line-height: 1.2; max-width: 20ch; font-size: clamp(36px, 6vw, 72px); }
+    html:not([lang="en"]) .coach h2, html:not([lang="en"]) .waitlist h2 { line-height: 1.25; max-width: 22ch; }
+
     @media (max-width: 600px) {
       .hero { padding-top: 40px; }
       .weeks { grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 4px; }
@@ -156,86 +178,101 @@
   <header class="wrap top">
     <a class="logo" href="./">FitYear</a>
     <nav aria-label="Main">
-      <a href="#how">How it works</a>
-      <a href="#plans">Plans</a>
-      <a href="#coaching">Coaching</a>
-      <a href="../">Open the app</a>
-      <a class="pill" href="#waitlist">Join waitlist</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#plans" data-i18n="nav.plans">Plans</a>
+      <a href="#coaching" data-i18n="nav.coaching">Coaching</a>
+      <a href="../" data-i18n="nav.app">Open the app</a>
+      <a class="pill" href="#waitlist" data-i18n="nav.join">Join waitlist</a>
+      <label class="lang">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+        <span class="sr-only" data-i18n="lang.label">Language</span>
+        <select id="lang">
+          <option value="en" lang="en">English</option>
+          <option value="hi" lang="hi">हिन्दी</option>
+          <option value="bn" lang="bn">বাংলা</option>
+          <option value="mr" lang="mr">मराठी</option>
+          <option value="te" lang="te">తెలుగు</option>
+          <option value="ta" lang="ta">தமிழ்</option>
+          <option value="gu" lang="gu">ગુજરાતી</option>
+          <option value="kn" lang="kn">ಕನ್ನಡ</option>
+          <option value="ml" lang="ml">മലയാളം</option>
+        </select>
+      </label>
     </nav>
   </header>
 
   <main>
     <section class="wrap hero">
-      <h1>One year. One plan. Built for how India eats.</h1>
-      <p class="lede">A 52-week fitness journey with Indian diet and protein plans, supplement timing and video tutorials. Runs in your browser — nothing to install.</p>
+      <h1 data-i18n="hero.h1">One year. One plan. Built for how India eats.</h1>
+      <p class="lede" data-i18n="hero.lede">A 52-week fitness journey with Indian diet and protein plans, supplement timing and video tutorials. Runs in your browser — nothing to install.</p>
       <form class="join" data-waitlist="hero" novalidate>
-        <label for="hero-email" class="sr-only">Email address</label>
+        <label for="hero-email" class="sr-only" data-i18n="form.label">Email address</label>
         <input id="hero-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required />
-        <button class="btn" type="submit">Join the waitlist</button>
+        <button class="btn" type="submit" data-i18n="form.btn">Join the waitlist</button>
       </form>
       <p class="msg" role="status" aria-live="polite"></p>
-      <p class="note">Free during early access.</p>
-      <p class="try"><a href="../">Or start the free app now →</a></p>
+      <p class="note" data-i18n="hero.note">Free during early access.</p>
+      <p class="try"><a href="../" data-i18n="hero.try">Or start the free app now →</a></p>
 
-      <figure class="journey" aria-label="The 52-week FitYear journey, in four phases">
+      <figure class="journey" data-i18n-aria="journey.aria" aria-label="The 52-week FitYear journey, in four phases">
         <div class="weeks" id="weeks" aria-hidden="true"></div>
         <figcaption class="phases">
-          <span><strong>Foundation</strong><br />Weeks 1–13</span>
-          <span><strong>Build</strong><br />Weeks 14–26</span>
-          <span><strong>Strength</strong><br />Weeks 27–39</span>
-          <span><strong>Peak</strong><br />Weeks 40–52</span>
+          <span data-i18n-html="p1"><strong>Foundation</strong><br />Weeks 1–13</span>
+          <span data-i18n-html="p2"><strong>Build</strong><br />Weeks 14–26</span>
+          <span data-i18n-html="p3"><strong>Strength</strong><br />Weeks 27–39</span>
+          <span data-i18n-html="p4"><strong>Peak</strong><br />Weeks 40–52</span>
         </figcaption>
       </figure>
     </section>
 
     <section class="dark">
       <div class="wrap">
-        <h2>Most fitness plans weren’t written for you.</h2>
+        <h2 data-i18n="prob.h2">Most fitness plans weren’t written for you.</h2>
         <div class="grid3">
-          <div><h3>Wrong plate</h3><p>Diet plans built on chicken and broccoli, not dal, roti, paneer and poha.</p></div>
-          <div><h3>Too short</h3><p>30-day challenges end before the habit starts. Results take a year.</p></div>
-          <div><h3>Noisy advice</h3><p>Protein and supplement guidance from reels, with no timing or context.</p></div>
+          <div><h3 data-i18n="prob.1h">Wrong plate</h3><p data-i18n="prob.1p">Diet plans built on chicken and broccoli, not dal, roti, paneer and poha.</p></div>
+          <div><h3 data-i18n="prob.2h">Too short</h3><p data-i18n="prob.2p">30-day challenges end before the habit starts. Results take a year.</p></div>
+          <div><h3 data-i18n="prob.3h">Noisy advice</h3><p data-i18n="prob.3p">Protein and supplement guidance from reels, with no timing or context.</p></div>
         </div>
       </div>
     </section>
 
     <section id="how" class="wrap how">
-      <h2>How it works</h2>
+      <h2 data-i18n="nav.how">How it works</h2>
       <ol class="steps">
-        <li><div class="n">1</div><h3>Set your baseline</h3><p>Goal, schedule and diet — veg, eggetarian or non-veg.</p></li>
-        <li><div class="n">2</div><h3>Follow your week</h3><p>Workouts and meals planned seven days at a time, with video tutorials.</p></li>
-        <li><div class="n">3</div><h3>Hit your protein</h3><p>Indian meal swaps that close the gap, plus when to take supplements.</p></li>
-        <li><div class="n">4</div><h3>Progress by phase</h3><p>Four 13-week phases. Your plan steps up as you do.</p></li>
+        <li><div class="n">1</div><h3 data-i18n="how.1h">Set your baseline</h3><p data-i18n="how.1p">Goal, schedule and diet — veg, eggetarian or non-veg.</p></li>
+        <li><div class="n">2</div><h3 data-i18n="how.2h">Follow your week</h3><p data-i18n="how.2p">Workouts and meals planned seven days at a time, with video tutorials.</p></li>
+        <li><div class="n">3</div><h3 data-i18n="how.3h">Hit your protein</h3><p data-i18n="how.3p">Indian meal swaps that close the gap, plus when to take supplements.</p></li>
+        <li><div class="n">4</div><h3 data-i18n="how.4h">Progress by phase</h3><p data-i18n="how.4p">Four 13-week phases. Your plan steps up as you do.</p></li>
       </ol>
     </section>
 
     <section id="plans" class="wrap plans">
-      <h2>Start free. Upgrade when it’s working.</h2>
+      <h2 data-i18n="plans.h2">Start free. Upgrade when it’s working.</h2>
       <div class="cards">
         <div class="card">
-          <h3>Free</h3>
+          <h3 data-i18n="free.h3">Free</h3>
           <div class="price">₹0</div>
-          <p class="sub">Everything you need to start.</p>
+          <p class="sub" data-i18n="free.sub">Everything you need to start.</p>
           <ul>
-            <li>Full 52-week training plan</li>
-            <li>Indian diet templates</li>
-            <li>Exercise video tutorials</li>
-            <li>Supplement timing guidance</li>
-            <li>Daily check-in</li>
+            <li data-i18n="free.1">Full 52-week training plan</li>
+            <li data-i18n="free.2">Indian diet templates</li>
+            <li data-i18n="free.3">Exercise video tutorials</li>
+            <li data-i18n="free.4">Supplement timing guidance</li>
+            <li data-i18n="free.5">Daily check-in</li>
           </ul>
-          <a class="btn" href="../">Open the free app</a>
+          <a class="btn" href="../" data-i18n="free.btn">Open the free app</a>
         </div>
         <div class="card pro">
-          <h3>Pro</h3>
-          <div class="price">₹199<small>/month</small></div>
-          <p class="sub">For people who want results faster.</p>
+          <h3 data-i18n="pro.h3">Pro</h3>
+          <div class="price">₹199<small data-i18n="per.month">/month</small></div>
+          <p class="sub" data-i18n="pro.sub">For people who want results faster.</p>
           <ul>
-            <li>Personalised protein plan</li>
-            <li>Plan adjusts to your progress</li>
-            <li>Progress tracking and insights</li>
-            <li>Priority support</li>
+            <li data-i18n="pro.1">Personalised protein plan</li>
+            <li data-i18n="pro.2">Plan adjusts to your progress</li>
+            <li data-i18n="pro.3">Progress tracking and insights</li>
+            <li data-i18n="pro.4">Priority support</li>
           </ul>
-          <a class="btn" href="#waitlist">Join the waitlist</a>
+          <a class="btn" href="#waitlist" data-i18n="form.btn">Join the waitlist</a>
         </div>
       </div>
     </section>
@@ -243,38 +280,39 @@
     <section id="coaching" class="coach">
       <div class="wrap">
         <div class="copy">
-          <h2>Want a coach in your corner?</h2>
-          <p>FitYear Coaching pairs the app with a 1:1 coach: a custom programme, weekly form and progress reviews, and direct chat access. Limited seats, by application.</p>
+          <h2 data-i18n="coach.h2">Want a coach in your corner?</h2>
+          <p data-i18n="coach.p">FitYear Coaching pairs the app with a 1:1 coach: a custom programme, weekly form and progress reviews, and direct chat access. Limited seats, by application.</p>
         </div>
         <div class="side">
-          <div class="price">₹5,999<small> / 12 weeks</small></div>
-          <a class="btn" href="#waitlist">Apply for coaching</a>
+          <div class="price">₹5,999<small data-i18n="per.12w"> / 12 weeks</small></div>
+          <a class="btn" href="#waitlist" data-i18n="coach.btn">Apply for coaching</a>
         </div>
       </div>
     </section>
 
     <section class="wrap work">
-      <p><strong>FitYear for Work.</strong> Structured wellness programmes for HR teams.</p>
-      <a href="#waitlist">Talk to us</a>
+      <p data-i18n-html="work.p"><strong>FitYear for Work.</strong> Structured wellness programmes for HR teams.</p>
+      <a href="#waitlist" data-i18n="work.a">Talk to us</a>
     </section>
 
     <section id="waitlist" class="wrap waitlist">
-      <h2>Get early access. Start your year.</h2>
-      <p>We’re opening FitYear to a small founding group first. Founding members keep free access to every early feature.</p>
+      <h2 data-i18n="wait.h2">Get early access. Start your year.</h2>
+      <p data-i18n="wait.p">We’re opening FitYear to a small founding group first. Founding members keep free access to every early feature.</p>
       <form class="join" data-waitlist="footer" novalidate>
-        <label for="cta-email" class="sr-only">Email address</label>
+        <label for="cta-email" class="sr-only" data-i18n="form.label">Email address</label>
         <input id="cta-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required />
-        <button class="btn" type="submit">Join the waitlist</button>
+        <button class="btn" type="submit" data-i18n="form.btn">Join the waitlist</button>
       </form>
       <p class="msg" role="status" aria-live="polite"></p>
     </section>
   </main>
 
   <footer class="wrap">
-    <span><strong>FitYear</strong>, made in India</span>
-    <span>Not medical advice. Consult a doctor before starting a new programme.</span>
+    <span data-i18n-html="foot.made"><strong>FitYear</strong>, made in India</span>
+    <span data-i18n="foot.disc">Not medical advice. Consult a doctor before starting a new programme.</span>
   </footer>
 
+  <script src="i18n.js"></script>
   <script>
     // ---- Waitlist setup ------------------------------------------------
     // Paste a form endpoint here to start collecting sign-ups, e.g. a
@@ -284,6 +322,71 @@
     // honestly and pointed to the free app instead.
     const WAITLIST_ENDPOINT = "";
     // --------------------------------------------------------------------
+
+    // ---- Languages -------------------------------------------------------
+    // English is the page itself; the other 8 languages come from i18n.js.
+    // The visitor's choice is saved on their device only.
+    const LANG_KEY = "fityear_landing_lang";
+    const DICT = window.FITYEAR_I18N || {};
+    const FONTS = {
+      hi: "Noto+Sans+Devanagari", mr: "Noto+Sans+Devanagari", bn: "Noto+Sans+Bengali",
+      te: "Noto+Sans+Telugu", ta: "Noto+Sans+Tamil", gu: "Noto+Sans+Gujarati",
+      kn: "Noto+Sans+Kannada", ml: "Noto+Sans+Malayalam",
+    };
+    const metaDesc = document.querySelector('meta[name="description"]');
+    const EN = { title: document.title, desc: metaDesc.content, text: new Map(), html: new Map(), aria: new Map() };
+    document.querySelectorAll("[data-i18n]").forEach((el) => EN.text.set(el, el.textContent));
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => EN.html.set(el, el.innerHTML));
+    document.querySelectorAll("[data-i18n-aria]").forEach((el) => EN.aria.set(el, el.getAttribute("aria-label")));
+    let lang = "en";
+    const t = (key) => (DICT[lang] && DICT[lang][key]) || DICT.en[key] || "";
+
+    function loadFont(code) {
+      const fam = FONTS[code];
+      if (!fam || document.getElementById("font-" + fam)) return;
+      const link = document.createElement("link");
+      link.rel = "stylesheet"; link.id = "font-" + fam;
+      link.href = "https://fonts.googleapis.com/css2?family=" + fam + ":wght@400;600;800&display=swap";
+      document.head.appendChild(link);
+    }
+
+    function setLang(code) {
+      lang = code === "en" || DICT[code] ? code : "en";
+      const d = DICT[lang] || {};
+      const pick = (el, attr, base) => (lang !== "en" && d[el.getAttribute(attr)]) || base;
+      EN.text.forEach((base, el) => { el.textContent = pick(el, "data-i18n", base); });
+      EN.html.forEach((base, el) => { el.innerHTML = pick(el, "data-i18n-html", base); });
+      EN.aria.forEach((base, el) => { el.setAttribute("aria-label", pick(el, "data-i18n-aria", base)); });
+      document.documentElement.lang = lang;
+      if (lang === "en") {
+        document.title = EN.title; metaDesc.content = EN.desc;
+      } else {
+        document.title = "FitYear — " + d["hero.h1"];
+        metaDesc.content = d["hero.lede"];
+        document.documentElement.style.setProperty("--script", '"' + FONTS[lang].replace(/\+/g, " ") + '"');
+        loadFont(lang);
+      }
+      document.querySelectorAll(".msg").forEach((m) => { m.textContent = ""; m.classList.remove("err"); });
+      document.getElementById("lang").value = lang;
+    }
+
+    function startLang() {
+      try { const saved = localStorage.getItem(LANG_KEY); if (saved) return saved; } catch {}
+      const q = new URLSearchParams(location.search).get("lang");
+      if (q) return q;
+      for (const l of navigator.languages || []) {
+        const c = l.toLowerCase().split("-")[0];
+        if (c === "en") return "en";
+        if (DICT[c] && c !== "en") return c;
+      }
+      return "en";
+    }
+
+    setLang(startLang());
+    document.getElementById("lang").addEventListener("change", (e) => {
+      setLang(e.target.value);
+      try { localStorage.setItem(LANG_KEY, lang); } catch {}
+    });
 
     // 52-week strip, coloured by phase.
     const weeks = document.getElementById("weeks");
@@ -303,12 +406,12 @@
       form.addEventListener("submit", async (e) => {
         e.preventDefault();
         const email = input.value.trim();
-        if (!EMAIL_RE.test(email)) { say("Please enter a valid email address.", true); input.focus(); return; }
+        if (!EMAIL_RE.test(email)) { say(t("msg.invalid"), true); input.focus(); return; }
 
         if (!WAITLIST_ENDPOINT) {
-          say("The waitlist opens soon. Until then, the free app is ready for you →", false);
+          say(t("msg.soon"), false);
           const a = document.createElement("a");
-          a.href = "../"; a.textContent = " Open FitYear";
+          a.href = "../"; a.textContent = t("msg.open");
           msg.appendChild(a);
           return;
         }
@@ -322,9 +425,9 @@
           });
           if (!res.ok) throw new Error(res.status);
           form.reset();
-          say("You’re on the list. We’ll email you when early access opens.", false);
+          say(t("msg.ok"), false);
         } catch {
-          say("That didn’t go through. Please try again in a moment.", true);
+          say(t("msg.err"), true);
         } finally {
           btn.disabled = false;
         }
