@@ -1141,7 +1141,7 @@ function renderProgress() {
       </div>
       <div class="muted small mt">Backups contain your profile, completed days, daily check-ins, your personal plan, weigh-ins and logged lifts — use them to move to a new phone.</div>
     </div>
-    <footer class="note muted small">This plan is a general guideline, not medical advice — check with a doctor before starting if you have health conditions.</footer>`;
+    <footer class="note muted small">This plan is a general guideline, not medical advice — check with a doctor before starting if you have health conditions.<br>© 2026 Ayush Shrivastava. All rights reserved.</footer>`;
 
   document.querySelectorAll(".chip[data-ex]").forEach((c) =>
     c.addEventListener("click", () => { state.ui.chartEx = c.dataset.ex; renderProgress(); }));
