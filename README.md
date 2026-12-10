@@ -37,3 +37,7 @@ Landing page and waitlist: https://yusshhii22.github.io/fityear/welcome/
 Vanilla HTML/CSS/JS, no build step, no dependencies. PWA with a service worker for offline use. Hosted on GitHub Pages.
 
 > This plan is a general guideline, not medical advice. Check with a doctor before starting if you have health conditions.
+
+## Licence
+
+© 2026 Ayush Shrivastava. All rights reserved. This is proprietary software: no copying, reuse or redistribution without written permission. See [LICENSE](LICENSE).
